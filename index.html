@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101828">
 <title>Bot Scramble</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,13 +12,16 @@
 </head>
 <body>
 <canvas id="game" aria-label="Spelplan"></canvas>
+<button id="pause" aria-label="Paus" hidden>❚❚</button>
 <div id="panel">
   <h1 id="title">Bot Scramble</h1>
   <div id="items"></div>
+  <p id="padhint" hidden>För 2 spelare: koppla in en handkontroll och tryck på en knapp.</p>
   <div id="help">
     <p>Led robotarna till din bas med pilar. Guld ger 10, virus (½) halverar.</p>
     <p><b>Handkontroll:</b> styrkors/spak flyttar, Y X A B lägger pil, Start pausar.</p>
     <p><b>P1:</b> WASD flyttar, TFGH lägger pil. <b>P2:</b> piltangenter flyttar, IJKL lägger pil.</p>
+    <p><b>Pekskärm:</b> svep på en ruta i den riktning pilen ska peka.</p>
     <p>I menyn: A eller Enter väljer. M stänger av ljudet.</p>
   </div>
 </div>

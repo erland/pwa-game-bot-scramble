@@ -42,6 +42,18 @@ function robot(ctx, b) {
   if (b.type === 'virus') ctx.fillText('½', x, y + 19);
 }
 
+/** Skärmkoordinat till ruta; canvasen skalas med object-fit: contain. */
+export function cellAt(canvas, clientX, clientY) {
+  const box = canvas.getBoundingClientRect(), css = getComputedStyle(canvas);
+  const pad = side => parseFloat(css[`padding${side}`]) || 0;
+  const r = { left: box.left + pad('Left'), top: box.top + pad('Top'),
+    width: box.width - pad('Left') - pad('Right'), height: box.height - pad('Top') - pad('Bottom') };
+  const scale = Math.min(r.width / SIZE.w, r.height / SIZE.h);
+  const x = Math.floor((clientX - r.left - (r.width - SIZE.w * scale) / 2) / scale / S);
+  const y = Math.floor(((clientY - r.top - (r.height - SIZE.h * scale) / 2) / scale - TOP) / S);
+  return x >= 0 && y >= 0 && x < W && y < H ? { x, y } : null;
+}
+
 export function render(ctx, g, names) {
   ctx.fillStyle = '#101828';
   ctx.fillRect(0, 0, SIZE.w, SIZE.h);

@@ -25,8 +25,13 @@ Webbprototypen ska prova reglerna innan en tvOS-version (SpriteKit) byggs.
 | Tangentbord spelare 1 | W A S D | T F G H | Esc |
 | Tangentbord spelare 2 | piltangenter | I J K L | Esc |
 
+## Pekskärm
+Svep på en ruta i den riktning pilen ska peka. Mot datorn räcker pekskärmen.
+Två spelare kräver handkontroll: med en kontroll styr den P1 och pekskärmen P2.
+Utan kontroll går 2-spelarläget inte att välja på pekenheter. Kopplas en kontroll ur pausas spelet.
+
 ## Utanför prototypen
-Pek- och musstyrning, nätspel, sparade resultat, banredigerare, tvOS.
+Musstyrning, nätspel, sparade resultat, banredigerare, tvOS.
 
 ## Vad provspelningen ska besvara
 Är 3 pilar, 10 sekunders livslängd och 2 minuter rätt? Är händelserna roliga eller bara störande?

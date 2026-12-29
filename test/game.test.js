@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createGame, update, placeArrow, moveCursor, turn, score, baseAt, baseCells, arrowAt, MATCH_TIME, ARROW_LIFE } from '../src/game.js';
 import { createAI, trace } from '../src/ai.js';
 import { BOARDS } from '../src/boards.js';
+import { touchPlayer, swipeDir } from '../src/touch.js';
 
 const quiet = g => { g.spawnTimer = 1e9; g.eventTimer = 1e9; return g; };
 const run = (g, seconds) => { for (let i = 0; i < seconds * 60; i++) update(g, 1 / 60); };
@@ -104,4 +105,17 @@ test('svår dator slår en passiv motståndare på alla banor', () => {
 test('service worker cachar alla källfiler', () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   for (const f of readdirSync(new URL('../src', import.meta.url))) assert.ok(sw.includes(`src/${f}`), f);
+});
+
+test('pekskärmen styr spelaren som saknar handkontroll', () => {
+  assert.equal(touchPlayer({ pads: 0, solo: true }), 0);
+  assert.equal(touchPlayer({ pads: 1, solo: false }), 1);
+  assert.equal(touchPlayer({ pads: 0, solo: false }), null);
+  assert.equal(touchPlayer({ pads: 2, solo: false }), null);
+});
+
+test('svepriktning', () => {
+  assert.equal(swipeDir(5, 5), null);
+  assert.equal(swipeDir(-40, 10), 'left');
+  assert.equal(swipeDir(10, 40), 'down');
 });
