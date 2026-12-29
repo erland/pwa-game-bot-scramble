@@ -3,9 +3,13 @@ completed:
   - id: DEV-001
     verification: "npm test 11/11; Chromium: meny, spel mot dator, paus, offline-omladdning, två simulerade handkontroller"
 not_verified:
-  - fysiska handkontroller
+  - fysiska handkontroller och pekskärmar (inkl. Safari på iPad/iPhone)
   - ljud
   - mänsklig provspelning
+  - id: DEV-003
+    verification: "publiceringsflödet kört från main"
+  - id: DEV-005
+    verification: "npm test 12/12; Chromium med emulerad pekskärm"
 selected_step: null
 in_progress: null
 next:

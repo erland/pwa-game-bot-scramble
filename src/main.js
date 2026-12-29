@@ -1,8 +1,9 @@
 import { BOARDS } from './boards.js';
 import { createGame, update, moveCursor, placeArrow } from './game.js';
+import { layout, buildControls } from './touch.js';
 import { createAI } from './ai.js';
 import { createInput } from './input.js';
-import { render, SIZE } from './render.js';
+import { render, SIZE, cellAt } from './render.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game');
@@ -90,7 +91,7 @@ function menuInput(kind, dir) {
   draw();
 }
 
-const poll = createInput((player, kind, dir) => {
+function command(player, kind, dir) {
   if (state !== 'play') {
     if (kind === 'pause' && state === 'pause') { state = 'play'; draw(); }
     else menuInput(kind, dir);
@@ -100,7 +101,51 @@ const poll = createInput((player, kind, dir) => {
   if (ai && player === 1) player = 0; // ensam spelare får använda båda tangentuppsättningarna
   if (kind === 'move') moveCursor(game, player, dir);
   else placeArrow(game, player, dir);
+}
+const poll = createInput(command);
+
+// Pekskärm: knappar för spelare utan handkontroll.
+let touchSeen = matchMedia('(pointer: coarse)').matches;
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch') touchSeen = true; }, true);
+const sides = [$('left'), $('right')];
+const pauseButton = $('pause');
+pauseButton.addEventListener('pointerdown', () => command(0, 'pause'));
+let shown = '', padCount = 0;
+
+function syncControls() {
+  const pads = [...(navigator.getGamepads?.() ?? [])].filter(Boolean).length;
+  if (pads < padCount && state === 'play') { state = 'pause'; row = 0; draw(); }
+  padCount = pads;
+  const playing = state === 'play';
+  const plan = playing ? layout({ pads, touch: touchSeen, solo: !!ai }) : [[], []];
+  pauseButton.hidden = !(playing && touchSeen);
+  const key = JSON.stringify(plan);
+  if (key === shown) return;
+  shown = key;
+  buildControls(sides, plan, command);
+  sides.forEach((side, i) => { side.hidden = !plan[i].length; });
+}
+
+// Mot datorn: tryck på en ruta för att flytta dit, svep för att lägga en pil där.
+const swipes = new Map();
+canvas.addEventListener('pointerdown', e => {
+  if (state !== 'play' || !ai || e.pointerType === 'mouse') return;
+  e.preventDefault();
+  const cell = cellAt(canvas, e.clientX, e.clientY);
+  if (!cell) return;
+  canvas.setPointerCapture(e.pointerId);
+  game.players[0].cursor = cell;
+  swipes.set(e.pointerId, { x: e.clientX, y: e.clientY });
 });
+canvas.addEventListener('pointermove', e => {
+  const from = swipes.get(e.pointerId);
+  if (!from) return;
+  const dx = e.clientX - from.x, dy = e.clientY - from.y;
+  if (Math.hypot(dx, dy) < 24) return;
+  swipes.delete(e.pointerId);
+  command(0, 'place', Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
+});
+for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, e => swipes.delete(e.pointerId));
 
 addEventListener('keydown', e => {
   if (e.code === 'KeyM') muted = !muted;
@@ -120,6 +165,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   poll(dt);
+  syncControls();
   if (state === 'play') {
     for (acc += dt; acc >= DT; acc -= DT) {
       ai?.(game, DT);
