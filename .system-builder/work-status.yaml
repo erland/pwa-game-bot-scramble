@@ -1,0 +1,12 @@
+mode: CREATE
+completed:
+  - id: DEV-001
+    verification: "npm test 11/11; Chromium: meny, spel mot dator, paus, offline-omladdning, två simulerade handkontroller"
+not_verified:
+  - fysiska handkontroller
+  - ljud
+  - mänsklig provspelning
+selected_step: null
+in_progress: null
+next:
+  recommended: DEV-002
