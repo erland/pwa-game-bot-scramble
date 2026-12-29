@@ -9,7 +9,7 @@ not_verified:
   - id: DEV-003
     verification: "publiceringsflödet kört från main"
   - id: DEV-005
-    verification: "npm test 12/12; Chromium med emulerad pekskärm"
+    verification: "npm test 13/13; Chromium med emulerad pekskärm"
 selected_step: null
 in_progress: null
 next:

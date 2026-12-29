@@ -11,20 +11,17 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <div class="side" id="left" hidden></div>
-  <canvas id="game" aria-label="Spelplan"></canvas>
-  <div class="side" id="right" hidden></div>
-</main>
+<canvas id="game" aria-label="Spelplan"></canvas>
 <button id="pause" aria-label="Paus" hidden>❚❚</button>
 <div id="panel">
   <h1 id="title">Bot Scramble</h1>
   <div id="items"></div>
+  <p id="padhint" hidden>För 2 spelare: koppla in en handkontroll och tryck på en knapp.</p>
   <div id="help">
     <p>Led robotarna till din bas med pilar. Guld ger 10, virus (½) halverar.</p>
     <p><b>Handkontroll:</b> styrkors/spak flyttar, Y X A B lägger pil, Start pausar.</p>
     <p><b>P1:</b> WASD flyttar, TFGH lägger pil. <b>P2:</b> piltangenter flyttar, IJKL lägger pil.</p>
-    <p><b>Pekskärm:</b> använd knapparna. Mot datorn kan du också svepa på en ruta för att lägga en pil.</p>
+    <p><b>Pekskärm:</b> svep på en ruta i den riktning pilen ska peka.</p>
     <p>I menyn: A eller Enter väljer. M stänger av ljudet.</p>
   </div>
 </div>

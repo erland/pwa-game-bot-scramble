@@ -1,6 +1,6 @@
 import { BOARDS } from './boards.js';
 import { createGame, update, moveCursor, placeArrow } from './game.js';
-import { layout, buildControls } from './touch.js';
+import { touchPlayer, swipeDir } from './touch.js';
 import { createAI } from './ai.js';
 import { createInput } from './input.js';
 import { render, SIZE, cellAt } from './render.js';
@@ -45,6 +45,7 @@ function unlockAudio() {
 
 function start() {
   unlockAudio();
+  allowedMode();
   const mode = setting('mode');
   game = createGame({ board: setting('board'), seed: Date.now(), handicaps: [setting('h0'), setting('h1')] });
   ai = mode === 'two' ? null : createAI(1, mode);
@@ -52,6 +53,9 @@ function start() {
   state = 'play';
   draw();
 }
+
+const needsPad = () => touchSeen && padCount === 0;
+function allowedMode() { if (needsPad() && setting('mode') === 'two') choice.mode = 1; }
 
 function items() {
   if (state === 'menu') return [...SETTINGS, { label: 'Starta', action: start }];
@@ -61,7 +65,9 @@ function items() {
 function toMenu() { state = 'menu'; row = 0; draw(); }
 
 function change(item, step) {
-  choice[item.key] = (choice[item.key] + step + item.options.length) % item.options.length;
+  const next = () => { choice[item.key] = (choice[item.key] + step + item.options.length) % item.options.length; };
+  next();
+  if (item.key === 'mode' && needsPad() && setting('mode') === 'two') next();
   draw();
 }
 
@@ -69,6 +75,8 @@ function draw() {
   const panel = $('panel');
   panel.hidden = state === 'play';
   if (state === 'play') return;
+  if (state === 'menu') allowedMode();
+  $('padhint').hidden = !(state === 'menu' && needsPad());
   const s = game.players.map(p => p.score);
   $('title').textContent = state === 'menu' ? 'Bot Scramble' : state === 'pause' ? 'Paus'
     : s[0] === s[1] ? 'Oavgjort!' : `${names[s[0] > s[1] ? 0 : 1]} vinner!`;
@@ -104,46 +112,42 @@ function command(player, kind, dir) {
 }
 const poll = createInput(command);
 
-// Pekskärm: knappar för spelare utan handkontroll.
+// Pekskärm: svep på en ruta för att lägga en pil i svepets riktning.
 let touchSeen = matchMedia('(pointer: coarse)').matches;
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') touchSeen = true; }, true);
-const sides = [$('left'), $('right')];
 const pauseButton = $('pause');
 pauseButton.addEventListener('pointerdown', () => command(0, 'pause'));
-let shown = '', padCount = 0;
+let padCount = 0;
 
-function syncControls() {
+function syncPads() {
   const pads = [...(navigator.getGamepads?.() ?? [])].filter(Boolean).length;
-  if (pads < padCount && state === 'play') { state = 'pause'; row = 0; draw(); }
-  padCount = pads;
-  const playing = state === 'play';
-  const plan = playing ? layout({ pads, touch: touchSeen, solo: !!ai }) : [[], []];
-  pauseButton.hidden = !(playing && touchSeen);
-  const key = JSON.stringify(plan);
-  if (key === shown) return;
-  shown = key;
-  buildControls(sides, plan, command);
-  sides.forEach((side, i) => { side.hidden = !plan[i].length; });
+  if (pads !== padCount) {
+    if (pads < padCount && state === 'play') { state = 'pause'; row = 0; }
+    padCount = pads;
+    draw();
+  }
+  pauseButton.hidden = !(state === 'play' && touchSeen);
 }
 
-// Mot datorn: tryck på en ruta för att flytta dit, svep för att lägga en pil där.
 const swipes = new Map();
 canvas.addEventListener('pointerdown', e => {
-  if (state !== 'play' || !ai || e.pointerType === 'mouse') return;
+  const player = touchPlayer({ pads: padCount, solo: !!ai });
+  if (state !== 'play' || player === null || e.pointerType === 'mouse') return;
   e.preventDefault();
   const cell = cellAt(canvas, e.clientX, e.clientY);
   if (!cell) return;
   canvas.setPointerCapture(e.pointerId);
-  game.players[0].cursor = cell;
-  swipes.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  game.players[player].cursor = { ...cell };
+  swipes.set(e.pointerId, { player, cell, x: e.clientX, y: e.clientY });
 });
 canvas.addEventListener('pointermove', e => {
   const from = swipes.get(e.pointerId);
-  if (!from) return;
-  const dx = e.clientX - from.x, dy = e.clientY - from.y;
-  if (Math.hypot(dx, dy) < 24) return;
+  if (!from || state !== 'play') return;
+  const dir = swipeDir(e.clientX - from.x, e.clientY - from.y);
+  if (!dir) return;
   swipes.delete(e.pointerId);
-  command(0, 'place', Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
+  game.players[from.player].cursor = { ...from.cell };
+  placeArrow(game, from.player, dir);
 });
 for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, e => swipes.delete(e.pointerId));
 
@@ -165,7 +169,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   poll(dt);
-  syncControls();
+  syncPads();
   if (state === 'play') {
     for (acc += dt; acc >= DT; acc -= DT) {
       ai?.(game, DT);
