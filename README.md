@@ -11,4 +11,7 @@ Spelet behöver serveras över HTTP (inte öppnas som fil). Offline och installa
 Regler och styrning: [docs/functional-spec.md](docs/functional-spec.md).
 Arkitektur: [docs/architecture.md](docs/architecture.md).
 
-Efter ändringar i filer som cachas: höj `CACHE` i `sw.js`.
+## Publicering
+Allt som mergas till `main` testas och publiceras till GitHub Pages (`.github/workflows/deploy.yml`).
+Arbetsflödet sätter cachenamnet i `sw.js` efter commiten, så nya versioner hämtas automatiskt
+(spelet byter vid nästa omladdning).

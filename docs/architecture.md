@@ -10,6 +10,6 @@ Statisk PWA utan beroenden eller byggsteg (ES-moduler och canvas).
 | `src/input.js` | Tangentbord och Gamepad API till gemensamma kommandon |
 | `src/render.js` | Ritning på canvas |
 | `src/main.js` | Menyer, spelloop, ljud, service worker |
-| `sw.js` | Offline-cache; höj `CACHE` när filer ändras |
+| `sw.js` | Offline-cache; cachenamnet sätts vid publicering |
 
 Spelet uppdateras i fasta steg om 1/60 s. Enhetstester körs med `node --test`.
